@@ -1,30 +1,30 @@
 
-import streamlit as st 
+import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
 
-# Page configuration:- Dashboard setting
+# Page configuration
 st.set_page_config(
     page_title="Student Performance AI",
     page_icon="📊",
     layout="wide"
 )
 
-# Load trained model:- save laod model
+# Load trained model
 @st.cache_resource
 def load_model():
-  model_path = Path(__file__).parent / "student_performance_model_v2.pkl"
-  return joblib.load(model_path)
+    model_path = Path(__file__).parent / "student_performance_model_v2.pkl"
+    return joblib.load(model_path)
 
 model = load_model()
 
-  # Dashboard heading
+# Dashboard heading
 st.title("Student Performance Analytics")
 st.subheader("Advanced Student Performance Analysis")
 
 st.write(
-    "Analyze student performance using advanced AI techniques."
+    "Analyze student performance using advanced AI techniques. "
     "Using a trained Machine Learning model"
 )
 
@@ -39,43 +39,23 @@ st.divider()
 st.header("Enter Student Information")
 
 with st.form("student_prediction_form"):
-  col1, col2 = st.columns(2)
 
-  with col1:
-    attendance = st.number_input(
-        "Attendance (%)", 0,100,85
-    )
-    study_hours = st.number_input(
-        "Study Hours", 0, 10, 4
-    )
-    previous_marks = st.number_input(
-            "Previous Marks", 0, 100, 70
-    )
+    col1, col2 = st.columns(2)
 
-    assignment_score = st.number_input(
-            "Assignment Score", 0, 100, 80
-    )
+    with col1:
+        attendance = st.number_input("Attendance (%)", 0, 100, 85)
+        study_hours = st.number_input("Study Hours", 0, 10, 4)
+        previous_marks = st.number_input("Previous Marks", 0, 100, 70)
+        assignment_score = st.number_input("Assignment Score", 0, 100, 80)
+        sleep_hours = st.number_input("Sleep Hours", 0, 24, 7)
 
-    sleep_hours = st.number_input(
-            "Sleep Hours", 0, 24, 7
-    )
-    
-  with col2:
-    revision_hours = st.number_input(
-        "Revision Hours", 0, 24, 2
-    )
-    participation = st.number_input(
-          "Class Participation (1-10)", 1, 10, 8
-    )
-    internet_access = st.selectbox(
-          "Internet Access",["Yes", "No"]
-    )
-    extracurricular = st.selectbox(
-          "Extracurricular Activity",["Yes", "No"]
-    )  
-    stress_effect = st.selectbox(
-          "Stress Level",["Low", "Medium", "High"]
-    )
+    with col2:
+        revision_hours = st.number_input("Revision Hours", 0, 24, 2)
+        participation = st.number_input("Class Participation (1-10)", 1, 10, 8)
+        internet_access = st.selectbox("Internet Access", ["Yes", "No"])
+        extracurricular = st.selectbox("Extracurricular Activity", ["Yes", "No"])
+        stress_effect = st.selectbox("Stress Level", ["Low", "Medium", "High"])
+
     submitted = st.form_submit_button(
         "Predict Student Performance"
     )
@@ -83,96 +63,91 @@ with st.form("student_prediction_form"):
 # Prediction
 if submitted:
 
-  new_student = pd.DataFrame([{
-    "Attendance": attendance,
-    "Study_Hours": study_hours,
-    "Previous Marks": previous_marks,
-    "Assignment Scores": assignment_score,
-    "Sleep_Hours": sleep_hours,
-    "Revision_Hours": revision_hours,
-    "Class_Participation": participation,
-    "Internet_Access": internet_access,
-    "Extracurricular": extracurricular,
-    "Stress_Level": stress_effect
-  }])
+    new_student = pd.DataFrame([{
+        "Attendance": attendance,
+        "Study_Hours": study_hours,
+        "Previous Marks": previous_marks,
+        "Assignment Scores": assignment_score,
+        "Sleep_Hours": sleep_hours,
+        "Revision_Hours": revision_hours,
+        "Class_Participation": participation,
+        "Internet_Access": internet_access,
+        "Extracurricular": extracurricular,
+        "Stress_Level": stress_effect
+    }])
 
-prediction = float(model.predict(new_student))
+    prediction = float(model.predict(new_student)[0])
 
-st.divider()
-st.header("Prediction Results")
+    st.divider()
+    st.header("Prediction Results")
 
-st.metric(
-    "Esimated Final Marks",
-    f"{prediction: .2f}"
-)
+    st.metric(
+        "Estimated Final Marks",
+        f"{prediction:.2f}"
+    )
 
-# Illustrative rule-based category
-if prediction >= 85:
-  category = "Excellent"
-elif prediction >= 70:
-  category = "Good"
-elif prediction >= 50:
-  category = "Average"
-else:
-  category = "Needs Improvement"
+    # Performance category
+    if prediction >= 85:
+        category = "Excellent"
+    elif prediction >= 70:
+        category = "Good"
+    elif prediction >= 50:
+        category = "Average"
+    else:
+        category = "Needs Improvement"
 
-st.success(f"Illustrative Performance Category: {category}")
+    st.success(f"Illustrative Performance Category: {category}")
 
-st.caption(
-    "This category is based on example thresholds, "
-    "not a separately classification model"
-)
+    st.caption(
+        "This category is based on example thresholds, "
+        "not a separate classification model."
+    )
 
+    # Recommendations
+    suggestions = []
 
-# Rule-based recommendations
-suggestions = []
+    if attendance < 75:
+        suggestions.append("Improve attendance")
 
-if attendance < 75:
-  suggestions.append("Improve attendance")
+    if study_hours < 2:
+        suggestions.append("Increase daily study time")
 
-if study_hours < 2:
-  suggestions.append("Increase daily study time")
+    if revision_hours < 1:
+        suggestions.append("Do regular revision")
 
-if revision_hours < 1:
-  suggestions.append("Do regular revision")
+    if stress_effect == "High":
+        suggestions.append("Consider stress support")
 
-if stress_effect == "High":
-  suggestions.append("Consider stress support")
+    if sleep_hours < 6:
+        suggestions.append("Improve sleep routine")
 
-if sleep_hours < 6:
-  suggestions.append("Improve sleep routine")
+    st.subheader("Student Recommendations")
 
-st.subheader("Student Recommendations")
+    if suggestions:
+        for suggestion in suggestions:
+            st.warning(suggestion)
+    else:
+        st.success("Maintain current routine")
 
-if suggestions:
-  for suggestion in suggestions:
-    st.warning(suggestion)
-else:
-  st.success("Maintain current routine")
+    # Input Summary
+    st.subheader("Student Input Summary")
+    st.dataframe(new_student, use_container_width=True)
 
+    # Download Report
+    report = new_student.copy()
+    report["Predicted Final Marks"] = prediction
+    report["Illustrative_Category"] = category
+    report["Suggestions"] = ", ".join(suggestions)
 
-# Input Summary
-st.subheader("Student Input Summary")
-st.dataframe(new_student, use_container_width=True)
-
-# Download report
-report = new_student.copy()
-report["Predicted Final Marks"] = prediction
-report["Illustrative_Category"] = category
-report["Suggestions"] = ", ".join(suggestions)
-
-st.dowmload_button(
-    label="Download Report",
-    data=report.to_csv(index=False),
-    file_name="student_prediction_report.csv",
-    mime="text/csv"
-)
+    st.download_button(
+        label="Download Report",
+        data=report.to_csv(index=False),
+        file_name="student_prediction_report.csv",
+        mime="text/csv"
+    )
 
 st.divider()
 
 st.caption(
-    "Student Performance Analytics | Machine Learning Project "
+    "Student Performance Analytics | Machine Learning Project"
 )
-
-
-
